@@ -1,0 +1,59 @@
+mode: paper
+
+api:
+  gamma_base_url: "https://gamma-api.polymarket.com"
+  clob_base_url: "https://clob.polymarket.com"
+  timeout_seconds: 15
+
+market_filter:
+  search: ""
+  limit: 10
+  # Fetch extra newest markets before local category filtering.
+  candidate_fetch_multiplier: 10
+  min_liquidity: 1000
+  require_accepting_orders: true
+  # Precision queue: no related-tag expansion.
+  core_tag_ids: [1396, 933, 757, 458, 238, 129, 225, 702, 370, 131, 993, 102000, 101800]
+  # Recall queue: broader subjects that require local semantic filtering.
+  triage_tag_ids: [2, 144, 100265, 101794, 102620]
+  core_include_related_tags: false
+  triage_include_related_tags: true
+
+classifier:
+  enabled: true
+  min_age_minutes: 10
+  max_age_hours: 48
+  max_spread: 0.04
+  min_top_of_book_usdc: 50
+  require_resolution_source: false
+  excluded_tag_labels: ["mentions", "tweet markets", "culture", "celebrity", "awards"]
+  excluded_title_patterns:
+    - "\\b(?:post|posts|tweet|tweets|headline|headlines)\\b"
+    - "\\bpraise\\b"
+
+risk:
+  max_order_usdc: 10
+  max_position_usdc: 50
+  max_daily_loss_usdc: 25
+  min_edge: 0.03
+  max_spread: 0.08
+  max_orders_per_cycle: 3
+  allow_live_trading: false
+
+strategy:
+  name: threshold
+  params:
+    min_edge: 0.03
+    max_price: 0.95
+    order_size: 5
+    fair_prices: {}
+    # Example:
+    # fair_prices:
+    #   "98022490269692409998126496127597032490334070080325855126491859374983463996227": 0.56
+
+live:
+  chain_id: 137
+  host: "https://clob.polymarket.com"
+  private_key_env: "POLYMARKET_PRIVATE_KEY"
+  funder_address_env: "POLYMARKET_FUNDER_ADDRESS"
+  signature_type_env: "POLYMARKET_SIGNATURE_TYPE"
